@@ -1,4 +1,7 @@
+'use client'
+
 import { useState } from 'react'
+import type { ChangeEvent } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -42,8 +45,8 @@ export const StudentAssignmentPage = () => {
     setSelectedAssignment(assignment)
   }
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
     if (file) {
       setSubmissionFile(file)
     }
@@ -55,7 +58,13 @@ export const StudentAssignmentPage = () => {
     // In a real implementation, this would upload the submission to Supabase
     // and save the submission record with timestamp
     alert('Submission received! Your work has been submitted successfully.')
-    
+    const submittedAssignment = { ...selectedAssignment, status: 'submitted' as const }
+    setAssignments((currentAssignments) =>
+      currentAssignments.map((assignment) =>
+        assignment.id === submittedAssignment.id ? submittedAssignment : assignment,
+      ),
+    )
+    setSelectedAssignment(submittedAssignment)
     setSubmissionFile(null)
     setSubmissionComment('')
   }
@@ -111,7 +120,7 @@ export const StudentAssignmentPage = () => {
             <Input
               placeholder="Optional submission comment"
               value={submissionComment}
-              onChange={e => setSubmissionComment(e.target.value)}
+              onChange={(event: ChangeEvent<HTMLInputElement>) => setSubmissionComment(event.target.value)}
             />
           </div>
 

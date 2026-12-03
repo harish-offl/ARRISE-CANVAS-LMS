@@ -1,6 +1,6 @@
 import { Card } from '@/components/ui/card'
 import { StatCard } from '@/components/dashboard/StatCard'
-import { Users, Layout, Building, Folder, BarChart, Clipboard, Settings, Shield, LogOut } from 'lucide-react'
+import { Users, Layout, Building } from 'lucide-react'
 
 export const InstitutionAdminDashboard = () => {
   return (

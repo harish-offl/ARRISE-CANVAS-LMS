@@ -4,6 +4,7 @@ import { useState, useTransition, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, BookOpen, Eye, EyeOff, GraduationCap, ShieldCheck, Users } from 'lucide-react'
+import AppearanceSettings from '../appearance-settings'
 
 type DemoRole = 'admin' | 'faculty' | 'hod' | 'student'
 
@@ -40,15 +41,18 @@ export default function LoginPage() {
       <div className="pointer-events-none absolute -left-32 -top-32 h-80 w-80 rounded-full bg-surface blur-3xl" />
       <div className="pointer-events-none absolute -bottom-40 -right-24 h-96 w-96 rounded-full bg-brand-lime blur-3xl" />
 
-      <Link
-        href="/"
-        className="relative mx-auto flex w-fit items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to home
-      </Link>
+      <div className="relative mx-auto flex w-full max-w-[1040px] items-center justify-between">
+        <Link
+          href="/"
+          className="flex items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to home
+        </Link>
+        <AppearanceSettings variant="inline" collapsed />
+      </div>
 
-      <div className="relative mx-auto mt-6 grid min-h-[min(760px,calc(100vh-6rem))] w-full max-w-[1040px] overflow-hidden rounded-[28px] bg-surface shadow-[0_24px_80px_-32px_rgba(32,22,72,0.25)] lg:grid-cols-[1fr_0.92fr]">
+      <div className="relative mx-auto mt-6 grid min-h-[min(760px,calc(100vh-6rem))] w-full max-w-[1040px] overflow-hidden rounded-[28px] bg-surface shadow-[0_24px_80px_-32px_rgba(78,65,59,0.25)] lg:grid-cols-[1fr_0.92fr]">
         <section className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-surface-muted via-surface-muted to-background p-12 text-foreground lg:flex">
           <div className="pointer-events-none absolute -right-24 top-20 h-72 w-72 rounded-full border border-border/10" />
           <div className="pointer-events-none absolute -right-10 top-32 h-44 w-44 rounded-full border border-border/10" />
@@ -84,7 +88,7 @@ export default function LoginPage() {
         <section className="flex items-center justify-center px-6 py-10 sm:px-12 lg:px-14">
           <div className="w-full max-w-[390px]">
             <div className="mb-9 flex items-center gap-3 lg:hidden">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-foreground">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground">
                 <GraduationCap className="h-5 w-5" />
               </span>
               <span className="text-lg font-bold tracking-tight text-foreground">
@@ -110,7 +114,7 @@ export default function LoginPage() {
                       onClick={() => setRole(value)}
                       className={`flex h-11 items-center gap-2 rounded-xl border border-border px-3 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${
                         role === value
-                          ? 'bg-primary text-foreground'
+                          ? 'bg-primary text-primary-foreground'
                           : 'bg-surface text-foreground hover:bg-surface'
                       }`}
                     >
@@ -168,7 +172,7 @@ export default function LoginPage() {
               </div>
 
               {error && (
-                <p role="alert" className="rounded-xl border border-[#f1d4d4] bg-[#fff7f7] px-4 py-3 text-sm text-[#a33333]">
+                <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
                   {error}
                 </p>
               )}
@@ -176,7 +180,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isPending}
-                className="flex h-12 w-full items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-foreground shadow-lg shadow-brand-green/20 transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex h-12 w-full items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-lg shadow-brand-green/20 transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isPending ? 'Opening demo…' : `Continue as ${roles.find(({ value }) => value === role)?.label}`}
               </button>

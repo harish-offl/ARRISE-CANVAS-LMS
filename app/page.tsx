@@ -19,6 +19,7 @@ import {
   LayoutGrid,
   Clock,
 } from "lucide-react"
+import AppearanceSettings from "./appearance-settings"
 
 function Logo() {
   return (
@@ -78,8 +79,8 @@ function MiniCard({
       <span
         className="inline-block rounded-md px-2 py-0.5 text-[9px] font-semibold"
         style={{
-          backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)`,
-          color: 'var(--on-accent)',
+          backgroundColor: `color-mix(in srgb, ${color} 14%, var(--surface))`,
+          color: 'var(--text-primary)',
         }}
       >
         {tag}
@@ -155,7 +156,7 @@ function DashboardMockup() {
           <div className="flex items-center gap-2 text-foreground">
             <Search className="h-3.5 w-3.5" />
             <Bell className="h-3.5 w-3.5" />
-            <Avatar initials="AS" color="#664220" />
+            <Avatar initials="AS" color="var(--brand-primary)" />
           </div>
         </div>
 
@@ -192,10 +193,10 @@ function DashboardMockup() {
                 </span>
               </div>
               <div className="hidden -space-x-1.5 sm:flex">
-                <Avatar initials="AS" color="#664220" />
-                <Avatar initials="RK" color="#66BA04" />
-                <Avatar initials="MP" color="#66BA04" />
-                <Avatar initials="NV" color="#664220" />
+                <Avatar initials="AS" color="var(--brand-primary)" />
+                <Avatar initials="RK" color="var(--brand-action)" />
+                <Avatar initials="MP" color="var(--brand-action)" />
+                <Avatar initials="NV" color="var(--brand-primary)" />
               </div>
             </div>
 
@@ -292,7 +293,8 @@ export default function Home() {
             <a href="#stories" className="transition-colors hover:text-foreground">Testimonials</a>
             <a href="#steps" className="transition-colors hover:text-foreground">Pricing</a>
           </nav>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4">
+            <AppearanceSettings variant="inline" collapsed />
             <a href="/login" className="text-sm font-semibold text-foreground transition-colors hover:text-foreground">
               Sign in
             </a>
@@ -306,12 +308,15 @@ export default function Home() {
         </header>
 
         {/* HERO */}
-        <section id="top" className="relative overflow-hidden px-5 pt-6 text-center sm:px-10 sm:pt-10">
+        <section
+          id="top"
+          className="relative flex min-h-[calc(100svh-4.25rem)] flex-col justify-center overflow-hidden px-5 py-8 text-center sm:px-10 sm:py-12"
+        >
           <div
             className="pointer-events-none absolute inset-0 -z-0"
             style={{
               background:
-                "radial-gradient(60% 55% at 50% 0%, rgba(165,200,220,0.3) 0%, rgba(245,250,254,0) 70%)",
+                "radial-gradient(60% 55% at 50% 0%, color-mix(in srgb, var(--brand-highlight) 18%, transparent) 0%, transparent 70%)",
             }}
           />
           <div className="pointer-events-none absolute -left-10 top-24 h-40 w-40 rounded-full bg-brand-lime/40 blur-3xl" />
@@ -333,7 +338,7 @@ export default function Home() {
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <a
                 href="#get-started"
-                className="w-full rounded-full bg-primary px-7 py-3 text-sm font-semibold text-foreground shadow-lg shadow-brand-green/30 transition-transform hover:scale-[1.03] sm:w-auto"
+                className="w-full rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-brand-green/30 transition-transform hover:scale-[1.03] sm:w-auto"
               >
                 Get Started Free
               </a>
@@ -360,9 +365,10 @@ export default function Home() {
             <div className="-rotate-2"><Pill label="Institutions" /></div>
           </div>
 
-          <div className="relative z-10 mt-10 sm:mt-12">
-            <DashboardMockup />
-          </div>
+        </section>
+
+        <section aria-label="Platform preview" className="px-5 py-8 sm:px-10 sm:py-12">
+          <DashboardMockup />
         </section>
 
         {/* TRUST BAR */}
@@ -393,7 +399,7 @@ export default function Home() {
           <div className="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-4 text-left sm:grid-cols-2 lg:grid-cols-3">
             <FeatureCard
               icon={Layers}
-              bg="#664220"
+              bg="var(--brand-primary)"
               title="Smart Course Organization"
               desc="Create, categorize and structure courses with ease using folders, modules and materials."
             >
@@ -405,10 +411,10 @@ export default function Home() {
                 <p className="text-lg font-bold text-foreground">105 Tasks</p>
                 <div className="mt-2.5 space-y-2">
                   {[
-                    ["Data Structures", 72, "#664220"],
-                    ["Operating Systems", 54, "#D1E047"],
-                    ["Networks", 38, "#66BA04"],
-                    ["Databases", 24, "#66BA04"],
+                    ["Data Structures", 72, "var(--brand-primary)"],
+                    ["Operating Systems", 54, "var(--brand-highlight)"],
+                    ["Networks", 38, "var(--brand-action)"],
+                    ["Databases", 24, "var(--brand-secondary)"],
                   ].map(([name, val, color]) => (
                     <div key={name as string} className="flex items-center gap-2">
                       <span className="w-20 shrink-0 truncate text-[9px] text-foreground">{name}</span>
@@ -423,7 +429,7 @@ export default function Home() {
 
             <FeatureCard
               icon={Zap}
-              bg="#664220"
+              bg="var(--brand-primary)"
               title="Automated Workflows"
               desc="Streamline grading and submissions with automated workflows, reminders and updates."
             >
@@ -444,7 +450,7 @@ export default function Home() {
 
             <FeatureCard
               icon={MessageSquare}
-              bg="#D1E047"
+              bg="var(--brand-highlight)"
               title="Materials & Discussions"
               desc="Collaborate over course files, comments, announcements and threaded discussions."
               className="lg:row-span-2"
@@ -453,11 +459,11 @@ export default function Home() {
                 <span className="text-[10px] font-semibold text-foreground">Course Feed</span>
                 <div className="mt-2 space-y-2.5">
                   {[
-                    ["Henry Adams", "Posted a new material in ML", "#664220", "2m"],
-                    ["Mia Reed", "Replied to the Database thread", "#D1E047", "14m"],
-                    ["Liam Parker", "Announced: Quiz moved to Friday", "#66BA04", "1h"],
-                    ["Emma Collins", "Uploaded Lecture 06 slides", "#66BA04", "2h"],
-                    ["Noah White", "Commented on your submission", "#D1E047", "3h"],
+                    ["Henry Adams", "Posted a new material in ML", "var(--brand-primary)", "2m"],
+                    ["Mia Reed", "Replied to the Database thread", "var(--brand-highlight)", "14m"],
+                    ["Liam Parker", "Announced: Quiz moved to Friday", "var(--brand-action)", "1h"],
+                    ["Emma Collins", "Uploaded Lecture 06 slides", "var(--brand-secondary)", "2h"],
+                    ["Noah White", "Commented on your submission", "var(--brand-highlight)", "3h"],
                   ].map(([name, msg, color, time]) => (
                     <div key={name as string} className="flex items-start gap-2">
                       <Avatar initials={(name as string).split(" ").map((w) => w[0]).join("")} color={color as string} />
@@ -474,7 +480,7 @@ export default function Home() {
 
             <FeatureCard
               icon={BarChart3}
-              bg="#66BA04"
+              bg="var(--brand-action)"
               title="Real-Time Progress Tracking"
               desc="Track deadlines, submissions and performance with real-time insights and detailed reports."
               className="lg:col-span-2"
@@ -484,8 +490,8 @@ export default function Home() {
                   <span className="text-[10px] font-semibold text-foreground">Project Overview</span>
                   <div className="mt-2 space-y-2">
                     {[
-                      ["Machine Learning", "On track", 78, "#664220"],
-                      ["Web Development", "In review", 52, "#D1E047"],
+                      ["Machine Learning", "On track", 78, "var(--brand-primary)"],
+                      ["Web Development", "In review", 52, "var(--brand-highlight)"],
                     ].map(([name, status, val, color]) => (
                       <div key={name as string}>
                         <div className="flex items-center justify-between text-[9px]">
@@ -502,11 +508,11 @@ export default function Home() {
                 <div className="flex flex-col justify-between rounded-xl border border-border bg-surface p-3">
                   <span className="text-[10px] font-semibold text-foreground">Active Team</span>
                   <div className="mt-2 flex -space-x-2">
-                    <Avatar initials="AS" color="#664220" />
-                    <Avatar initials="RK" color="#66BA04" />
-                    <Avatar initials="MP" color="#66BA04" />
-                    <Avatar initials="NV" color="#664220" />
-                    <Avatar initials="TP" color="#D1E047" />
+                    <Avatar initials="AS" color="var(--brand-primary)" />
+                    <Avatar initials="RK" color="var(--brand-action)" />
+                    <Avatar initials="MP" color="var(--brand-secondary)" />
+                    <Avatar initials="NV" color="var(--brand-primary)" />
+                    <Avatar initials="TP" color="var(--brand-highlight)" />
                   </div>
                   <div className="mt-2 rounded-lg bg-surface p-2">
                     <p className="text-[9px] text-foreground">Completion this week</p>
@@ -659,21 +665,21 @@ export default function Home() {
                   "ARRiSE Canvas cut our grading turnaround in half and gave faculty a single place to work.",
                 name: "Dr. Amelia Stone",
                 role: "Dean, Northgate University",
-                color: "#664220",
+                color: "var(--brand-primary)",
               },
               {
                 quote:
                   "Students finally have clarity on deadlines and feedback. Engagement has never been higher.",
                 name: "Prof. Daniel Cole",
                 role: "Faculty, Askell Institute",
-                color: "#D1E047",
+                color: "var(--brand-highlight)",
               },
               {
                 quote:
                   "The analytics dashboard lets us spot at-risk students early and act before it is too late.",
                 name: "Sara Nguyen",
                 role: "Admin, Lumen College",
-                color: "#66BA04",
+                color: "var(--brand-action)",
               },
             ].map((t) => (
               <div key={t.name} className="rounded-2xl border border-border bg-surface p-5">

@@ -1,45 +1,34 @@
-import { createClient } from '@supabase/supabase-js'
-import { type NextRequest, type NextResponse } from 'next/server'
+import { createServerClient } from '@supabase/ssr'
+import { NextResponse, type NextRequest } from 'next/server'
 
-// Create Supabase client for use in middleware
-export const createSupabaseClient = (request: NextRequest) => {
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll()
-        },
-      },
-    }
-  )
+export async function updateSupabaseSession(request: NextRequest) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
-  return supabase
-}
-
-export async function middleware(request: NextRequest) {
-  const supabase = createSupabaseClient(request)
-  const { data: { user}, error } = await supabase.auth.getUser()
-
-  if (!user || error) {
-    const url = new URL('/login', request.url)
-    url.searchParams.set('callbackUrl', request.nextUrl.pathname)
-    const response = NextResponse.redirect(url)
-    response.cookies.delete('sb-access-token')
-    response.cookies.delete('sb-refresh-token')
-    return response
+  if (!supabaseUrl || !supabaseAnonKey) {
+    throw new Error('Supabase URL and public anon key must be configured.')
   }
 
-  // Add user to request for use in getServerSideProps or server components
-  ;(request as any).supabaseUser = user
+  let response = NextResponse.next({ request })
+  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll()
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+        response = NextResponse.next({ request })
+        cookiesToSet.forEach(({ name, value, options }) => {
+          response.cookies.set(name, value, options)
+        })
+      },
+    },
+  })
 
-  return NextResponse.next()
-}
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser()
 
-// Configure which paths the middleware runs on
-export const config = {
-  matcher: [
-    '/((?!_next|[^?]*\\.(?:html?|json|js(?!on)|css|png|jpg|jpeg|gif|svg|webp|ico|webmanifest|txt|csv|doc|docx|xls|xlsx|ppt|pptx)$).*)',
-  ],
+  return { response, user, error }
 }

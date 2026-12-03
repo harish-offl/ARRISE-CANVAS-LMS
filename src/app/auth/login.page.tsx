@@ -1,8 +1,8 @@
-// @ts-ignore
+'use client'
+
+import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { supabase } from '@/lib/supabase/client'
-// @ts-ignore
 import { Input } from '@/components/ui/input'
-// @ts-ignore
 import { Button } from '@/components/ui/button'
 import { useRouter } from 'next/navigation'
 
@@ -13,22 +13,27 @@ export default function LoginPage() {
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     setLoading(true)
     setError(null)
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    })
+    try {
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      })
 
-    if (error) {
-      setError(error.message)
-      setLoading(false)
-    } else {
-      // After login, redirect based on role
+      if (authError) {
+        setError(authError.message)
+        return
+      }
+
       router.replace('/')
+    } catch (loginError) {
+      setError(loginError instanceof Error ? loginError.message : 'Unable to sign in.')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -50,7 +55,7 @@ export default function LoginPage() {
             type="email"
             placeholder="Enter your email"
             value={email}
-            onChange={e => setEmail(e.target.value)}
+            onChange={(event: ChangeEvent<HTMLInputElement>) => setEmail(event.target.value)}
             required
           />
 
@@ -58,7 +63,7 @@ export default function LoginPage() {
             type="password"
             placeholder="Enter your password"
             value={password}
-            onChange={e => setPassword(e.target.value)}
+            onChange={(event: ChangeEvent<HTMLInputElement>) => setPassword(event.target.value)}
             required
           />
 
@@ -69,7 +74,7 @@ export default function LoginPage() {
 
         <div className="text-center mt-6 text-sm">
           <a href="/register" className="text-blue-600 dark:text-blue-400">
-            Don't have an account? Sign up
+            Don&apos;t have an account? Sign up
           </a>
         </div>
       </div>

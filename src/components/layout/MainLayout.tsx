@@ -20,10 +20,13 @@ export const MainLayout = ({
     )}>
       {showSidebar && <Sidebar />}
 
-      <main className={cn(
-        'flex-1 w-full px-6 py-8',
-        showSidebar && 'w-full',
-      )}>
+      <main
+        aria-label={title}
+        className={cn(
+          'flex-1 w-full px-6 py-8',
+          showSidebar && 'w-full',
+        )}
+      >
         <TopNav />
         <section className="pt-6">
           {children}

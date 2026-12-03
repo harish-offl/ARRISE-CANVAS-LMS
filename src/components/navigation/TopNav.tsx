@@ -2,7 +2,7 @@
 
 export const TopNav = () => {
   return (
-    <header className="flex items-center justify-between padding-y-2 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+    <header className="flex items-center justify-between padding-y-2 border-b border-border bg-sidebar text-sidebar-foreground">
       <div className="flex items-center gap-4">
         <span className="font-bold text-lg tracking-wider">ARRiSE Canvas</span>
       </div>
@@ -10,7 +10,7 @@ export const TopNav = () => {
       <div className="flex items-center gap-3">
         <div className="relative">
           <button
-            className="flex items-center gap-2 p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
+            className="flex items-center gap-2 p-2 rounded-md hover:bg-surface-hover transition-colors"
             aria-label="User menu"
           >
             <svg
@@ -26,9 +26,9 @@ export const TopNav = () => {
             </svg>
           </button>
 
-          <ul className="absolute right-0 mt-2 w-44 bg-white dark:bg-gray-800 rounded-md shadow-lg py-1 px-1 ring-1 ring-black ring-opacity-5%">
+          <ul className="absolute right-0 mt-2 w-44 bg-popover text-popover-foreground rounded-md shadow-lg py-1 px-1 ring-1 ring-border">
             <li>
-              <a href="/settings" className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+              <a href="/settings" className="block px-4 py-2 text-sm text-foreground hover:bg-surface-hover">
                 Settings
               </a>
             </li>

@@ -1,6 +1,4 @@
-// @ts-ignore
 import { MainLayout } from '@/components/layout/MainLayout'
-// @ts-ignore
 import { CourseWorkspace } from '@/components/course/CourseWorkspace'
 
 export default function CoursePage() {

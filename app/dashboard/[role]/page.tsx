@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowUpRight, BookOpen, CalendarDays, CheckCircle2, GraduationCap, Users } from 'lucide-react'
 import StudentWorkspace from './StudentWorkspace'
+import AppearanceSettings from '../../appearance-settings'
 
 const dashboards = {
   admin: {
@@ -96,14 +97,15 @@ async function RoleDashboard({
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-3 text-foreground">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-foreground">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground">
               <GraduationCap className="h-5 w-5" />
             </span>
             <span className="text-lg font-bold tracking-tight">
               ARRiSE <span className="font-medium text-foreground">Canvas</span>
             </span>
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <AppearanceSettings variant="inline" collapsed />
             <span className="rounded-full bg-brand-lime px-3 py-1.5 text-sm font-medium text-foreground">
               Demo · {dashboard.role}
             </span>
@@ -138,7 +140,7 @@ async function RoleDashboard({
         <section className="mt-6 grid gap-4 md:grid-cols-2">
           <article className="rounded-2xl border border-border bg-surface p-6">
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-foreground">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground">
                 <CalendarDays className="h-5 w-5" />
               </span>
               <div>
@@ -153,7 +155,7 @@ async function RoleDashboard({
 
           <article className="rounded-2xl border border-border bg-surface p-6">
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-foreground">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground">
                 <CheckCircle2 className="h-5 w-5" />
               </span>
               <div>

@@ -1,11 +1,14 @@
 'use client'
 
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useState, useSyncExternalStore } from 'react'
 import { Check, ChevronDown, Monitor, Moon, Sun } from 'lucide-react'
 
 const STORAGE_KEY = 'arrise-canvas-appearance'
+const APPEARANCE_CHANGE_EVENT = 'arrise-canvas-appearance-change'
 
 type Appearance = 'system' | 'light' | 'dark'
+
+let inMemoryAppearance: Appearance | null = null
 
 const options: { value: Appearance; label: string; Icon: typeof Sun }[] = [
   { value: 'system', label: 'System', Icon: Monitor },
@@ -30,15 +33,38 @@ function applyAppearance(appearance: Appearance) {
 function readAppearance(): Appearance {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY)
-    return isAppearance(stored) ? stored : 'light'
+    return isAppearance(stored) ? stored : inMemoryAppearance ?? 'light'
   } catch (error) {
     console.error('Could not read the saved ARRiSE Canvas appearance.', error)
-    return 'light'
+    return inMemoryAppearance ?? 'light'
   }
 }
 
+function saveAppearance(appearance: Appearance) {
+  inMemoryAppearance = appearance
+  try {
+    window.localStorage.setItem(STORAGE_KEY, appearance)
+  } catch (error) {
+    console.error('Could not save the ARRiSE Canvas appearance.', error)
+  }
+  window.dispatchEvent(new Event(APPEARANCE_CHANGE_EVENT))
+}
+
+function subscribeToAppearance(onChange: () => void) {
+  window.addEventListener('storage', onChange)
+  window.addEventListener(APPEARANCE_CHANGE_EVENT, onChange)
+  return () => {
+    window.removeEventListener('storage', onChange)
+    window.removeEventListener(APPEARANCE_CHANGE_EVENT, onChange)
+  }
+}
+
+function getServerAppearance(): Appearance {
+  return 'light'
+}
+
 type AppearanceSettingsProps = {
-  variant?: 'floating' | 'sidebar'
+  variant?: 'floating' | 'sidebar' | 'inline'
   collapsed?: boolean
 }
 
@@ -46,45 +72,41 @@ export default function AppearanceSettings({
   variant = 'floating',
   collapsed = false,
 }: AppearanceSettingsProps) {
-  const [appearance, setAppearance] = useState<Appearance>(() =>
-    typeof window !== 'undefined' ? readAppearance() : 'light',
+  const appearance = useSyncExternalStore(
+    subscribeToAppearance,
+    readAppearance,
+    getServerAppearance,
   )
   const [open, setOpen] = useState(false)
-  const appearanceRef = useRef<Appearance>(appearance)
 
   useLayoutEffect(() => {
-    applyAppearance(appearanceRef.current)
+    applyAppearance(appearance)
 
     const systemPreference = window.matchMedia('(prefers-color-scheme: dark)')
     const updateSystemAppearance = () => {
-      if (appearanceRef.current === 'system') {
+      if (appearance === 'system') {
         applyAppearance('system')
       }
     }
 
     systemPreference.addEventListener('change', updateSystemAppearance)
     return () => systemPreference.removeEventListener('change', updateSystemAppearance)
-  }, [])
+  }, [appearance])
 
   function chooseAppearance(nextAppearance: Appearance) {
-    appearanceRef.current = nextAppearance
-    setAppearance(nextAppearance)
     setOpen(false)
     applyAppearance(nextAppearance)
-
-    try {
-      window.localStorage.setItem(STORAGE_KEY, nextAppearance)
-    } catch (error) {
-      console.error('Could not save the ARRiSE Canvas appearance.', error)
-    }
+    saveAppearance(nextAppearance)
   }
 
   return (
     <div
       className={
         variant === 'sidebar'
-          ? 'mt-auto border-t border-gray-700 px-2 py-2 dark:border-gray-600'
-          : 'fixed bottom-4 right-4 z-[70]'
+          ? 'mt-auto border-t border-sidebar-border px-2 py-2'
+          : variant === 'inline'
+            ? 'relative z-[70]'
+            : 'fixed bottom-4 right-4 z-[70]'
       }
     >
       <div
@@ -94,7 +116,9 @@ export default function AppearanceSettings({
         hidden={!open}
         className={
           variant === 'sidebar'
-            ? 'mb-2 w-full rounded-xl border border-gray-700 bg-gray-800 p-3 text-gray-100 shadow-xl dark:border-gray-600 dark:bg-gray-900'
+            ? 'mb-2 w-full rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-xl'
+            : variant === 'inline'
+              ? 'absolute right-0 top-full z-[70] mt-2 w-72 rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-xl'
             : 'mb-2 w-72 rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-xl'
         }
       >
@@ -137,9 +161,12 @@ export default function AppearanceSettings({
         onClick={() => setOpen((current) => !current)}
         className={
           variant === 'sidebar'
-            ? `flex h-10 w-full items-center ${collapsed ? 'justify-center' : 'justify-between'} rounded-md px-3 text-sm font-medium text-gray-300 transition-colors hover:bg-gray-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring`
-            : 'flex h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-medium text-foreground shadow-lg transition-colors hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring'
+            ? `flex h-10 w-full items-center ${collapsed ? 'justify-center' : 'justify-between'} rounded-md px-3 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-surface-selected hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring`
+            : variant === 'inline'
+              ? `flex h-10 items-center ${collapsed ? 'justify-center' : 'gap-2'} rounded-lg border border-border bg-surface px-3 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring`
+              : 'flex h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-medium text-foreground shadow-lg transition-colors hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring'
         }
+        aria-label={collapsed ? 'Appearance settings' : undefined}
         title={collapsed ? 'Appearance' : undefined}
       >
         <Sun className="h-4 w-4 dark:hidden" aria-hidden="true" />

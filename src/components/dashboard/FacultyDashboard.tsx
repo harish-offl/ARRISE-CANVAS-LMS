@@ -1,12 +1,6 @@
-// @ts-ignore
-import { Card } from '@/components/ui/card'
-// @ts-ignore
 import { StatCard } from '@/components/dashboard/StatCard'
-// @ts-ignore
 import { UpcomingAssignments } from '@/components/dashboard/UpcomingAssignments'
-// @ts-ignore
 import { SubmissionOverview } from '@/components/dashboard/SubmissionOverview'
-// @ts-ignore
 import { RecentUploads } from '@/components/dashboard/RecentUploads'
 
 export const FacultyDashboard = () => {

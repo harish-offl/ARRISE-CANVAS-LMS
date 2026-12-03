@@ -73,12 +73,12 @@ export const Sidebar = () => {
   return (
     <aside
       className={cn(
-        'w-64 h-screen bg-gray-800 dark:bg-gray-900 flex-shrink-0 transition-colors duration-300 flex flex-col',
+        'w-64 h-screen bg-sidebar text-sidebar-foreground flex-shrink-0 transition-colors duration-300 flex flex-col',
         collapsed ? 'w-20' : 'w-64',
         'shadow-2xl',
       )}
     >
-      <div className="flex items-center justify-between padding-y-2 border-b border-gray-700 dark:border-gray-600">
+      <div className="flex items-center justify-between padding-y-2 border-b border-sidebar-border">
         <div className="flex items-center gap-3">
           <Link href="/" className="font-bold text-xl tracking-wider">
             ARRiSE Canvas
@@ -86,7 +86,7 @@ export const Sidebar = () => {
         </div>
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="p-2 rounded-md hover:bg-gray-600 dark:hover:bg-gray-500 transition-colors"
+          className="p-2 rounded-md hover:bg-surface-hover transition-colors"
           aria-label="Toggle sidebar"
         >
           {collapsed ? (
@@ -120,9 +120,9 @@ export const Sidebar = () => {
                 <button
                   onClick={() => {}}
                   className={cn(
-                    'flex items-center rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-600 dark:hover:bg-gray-500 transition-colors',
-                    isCurrent ? 'bg-primary text-primary-foreground' : 'bg-transparent',
-                    'group-hover:text-gray-200 dark:group-hover:text-gray-400'
+                    'flex items-center rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground hover:text-primary-foreground hover:bg-primary transition-colors',
+                    isCurrent ? 'bg-brand-secondary text-brand-primary' : 'bg-transparent',
+                    'group-hover:text-secondary-text'
                   )}
                 >
                   {item.icon && <item.icon className="w-4 h-4 mr-3" />}
@@ -143,7 +143,7 @@ export const Sidebar = () => {
                 {hasSubmenu && (
                   <ul
                     className={cn(
-                      'mt-2 bg-gray-700 dark:bg-gray-600 rounded-md overflow-hidden',
+                      'mt-2 bg-surface-elevated rounded-md overflow-hidden',
                       collapsed ? 'hidden' : 'block',
                     )}
                   >
@@ -154,8 +154,8 @@ export const Sidebar = () => {
                           <a
                             href={subitem.href}
                             className={cn(
-                              'flex items-center px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-gray-600 transition-colors',
-                              isSubCurrent ? 'bg-primary text-primary-foreground' : 'hover:bg-gray-600'
+                              'flex items-center px-4 py-2 text-sm text-sidebar-foreground hover:bg-surface-selected transition-colors',
+                              isSubCurrent ? 'bg-brand-secondary text-brand-primary' : ''
                             )}
                           >
                             {subitem.icon && <subitem.icon className="w-4 h-4 mr-3" />}
@@ -174,12 +174,12 @@ export const Sidebar = () => {
 
       <AppearanceSettings variant="sidebar" collapsed={collapsed} />
 
-      <div className="border-t border-gray-700 dark:border-gray-600">
+      <div className="border-t border-sidebar-border">
         <button
           onClick={() => {
             // Logout
           }}
-          className="w-full px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-red-600 dark:hover:bg-red-500 transition-colors"
+          className="w-full px-3 py-2 text-sm text-danger hover:bg-danger/10 transition-colors"
         >
           <LogOut className="w-4 h-4 mr-2" /> Sign Out
         </button>

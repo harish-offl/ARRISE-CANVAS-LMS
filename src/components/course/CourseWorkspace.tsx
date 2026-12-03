@@ -1,22 +1,50 @@
+'use client'
+
+import { useState, type ReactNode } from 'react'
+import {
+  BarChart3,
+  BookOpen,
+  FileText,
+  Folder,
+  Grid3X3,
+  LayoutDashboard,
+  MessageCircle,
+  MessageSquare,
+  Users,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react'
 import { Card } from 'src/components/ui/card'
 
-// Course navigation items - preserved from RIT Canvas structure
-const COURSE_NAVIGATION = [
-  { key: 'home', label: 'Home', icon: 'Layout' },
-  { key: 'assignments', label: 'Assignments', icon: 'FileText' },
-  { key: 'activity', label: 'Activity', icon: 'MessageSquare' },
-  { key: 'quizzes', label: 'Quizzes', icon: 'Zap' },
-  { key: 'grades', label: 'Grades', icon: 'BarChart' },
-  { key: 'people', label: 'People', icon: 'Users' },
-  { key: 'announcements', label: 'Announcements', icon: 'MessageCircle' },
-  { key: 'discussions', label: 'Discussions', icon: 'MessageSquare' },
-  { key: 'files', label: 'Files', icon: 'Folder' },
-  { key: 'syllabus', label: 'Syllabus', icon: 'Book' },
-  { key: 'rubrics', label: 'Rubrics', icon: 'Grid' },
+type CourseModule =
+  | 'home'
+  | 'assignments'
+  | 'activity'
+  | 'quizzes'
+  | 'grades'
+  | 'people'
+  | 'announcements'
+  | 'discussions'
+  | 'files'
+  | 'syllabus'
+  | 'rubrics'
+
+const COURSE_NAVIGATION: { key: CourseModule; label: string; icon: LucideIcon }[] = [
+  { key: 'home', label: 'Home', icon: LayoutDashboard },
+  { key: 'assignments', label: 'Assignments', icon: FileText },
+  { key: 'activity', label: 'Activity', icon: MessageSquare },
+  { key: 'quizzes', label: 'Quizzes', icon: Zap },
+  { key: 'grades', label: 'Grades', icon: BarChart3 },
+  { key: 'people', label: 'People', icon: Users },
+  { key: 'announcements', label: 'Announcements', icon: MessageCircle },
+  { key: 'discussions', label: 'Discussions', icon: MessageSquare },
+  { key: 'files', label: 'Files', icon: Folder },
+  { key: 'syllabus', label: 'Syllabus', icon: BookOpen },
+  { key: 'rubrics', label: 'Rubrics', icon: Grid3X3 },
 ]
 
 // Course module content
-const COURSE_MODULES: Record<string, React.ReactNode> = {
+const COURSE_MODULES: Record<CourseModule, ReactNode> = {
   home: (
     <div className="p-6">
       <h2 className="text-xl font-medium mb-4">Course Overview</h2>
@@ -54,7 +82,7 @@ const COURSE_MODULES: Record<string, React.ReactNode> = {
   activity: (
     <div className="p-6">
       <h2 className="text-xl font-medium mb-4">Course Activity</h2>
-      <Card className="p-4" maxHeight="400">
+      <Card className="mb-4 max-h-[400px] overflow-y-auto p-4">
         <div className="space-y-3">
           <div className="flex items-start">
             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -173,40 +201,34 @@ const COURSE_MODULES: Record<string, React.ReactNode> = {
 }
 
 export const CourseWorkspace = () => {
-  // Get the current module from the URL or default to home
-  const currentModule = 'home'
+  const [currentModule, setCurrentModule] = useState<CourseModule>('home')
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Sidebar />
-
-      <main className="flex-1 w-full px-6 py-8">
-        <TopNav />
-
-        <section className="pt-6">
-          {/* Course Navigation */}
-          <nav className="border-b border-gray-200 dark:border-gray-700 mb-6">
-            <div className="flex flex-col sm:flex-row gap-2 p-3">
-              {COURSE_NAVIGATION.map((item) => {
-                const isActive = item.key === currentModule
-                return (
-                  <button
-                    key={item.key}
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 hover:text-white hover:bg-primary dark:hover:bg-primary dark:text-gray-300 transition-colors rounded-md"
-                  >
-                    {item.icon && <item.icon className="w-4 h-4" />}
-                    <span>{item.label}</span>
-                  </button>
-                )
-              })
-            }
-          </div>
-          </nav>
-
-          {/* Module Content */}
-          {COURSE_MODULES[currentModule]}
-        </section>
-      </main>
+    <div className="min-w-0">
+      <nav aria-label="Course navigation" className="mb-6 border-b border-border">
+        <div className="flex flex-wrap gap-2 p-3">
+          {COURSE_NAVIGATION.map(({ key, label, icon: Icon }) => {
+            const isActive = key === currentModule
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-current={isActive ? 'page' : undefined}
+                onClick={() => setCurrentModule(key)}
+                className={`flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-secondary-text hover:bg-surface-hover hover:text-foreground'
+                }`}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            )
+          })}
+        </div>
+      </nav>
+      {COURSE_MODULES[currentModule]}
     </div>
   )
 }

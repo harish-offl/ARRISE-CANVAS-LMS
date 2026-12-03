@@ -1,8 +1,4 @@
 import { Card } from '@/components/ui/card'
-import { StatCard } from '@/components/dashboard/StatCard'
-import { UpcomingDeadlines } from '@/components/dashboard/UpcomingDeadlines'
-import { RecentActivity } from '@/components/dashboard/RecentActivity'
-import { CalendarWidget } from '@/components/dashboard/CalendarWidget'
 
 export const StudentDashboard = () => {
   return (

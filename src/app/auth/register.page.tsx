@@ -1,12 +1,9 @@
-// @ts-ignore
-import { useState } from 'react'
-// @ts-ignore
+'use client'
+
+import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { supabase } from '@/lib/supabase/client'
-// @ts-ignore
 import { Input } from '@/components/ui/input'
-// @ts-ignore
 import { Button } from '@/components/ui/button'
-// @ts-ignore
 import { useRouter } from 'next/navigation'
 
 export default function RegisterPage() {
@@ -15,34 +12,43 @@ export default function RegisterPage() {
   const [fullName, setFullName] = useState('')
   const [role, setRole] = useState<'faculty' | 'student'>('student')
   const [loading, setLoading] = useState(false)
+  const [message, setMessage] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const router = useRouter()
 
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleRegister = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     setLoading(true)
+    setMessage(null)
+    setError(null)
 
-    const { error, user } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          full_name: fullName,
-          role,
-        },
-      },
-    })
-
-    if (error) {
-      // Show error to user
-      alert(error.message)
-      setLoading(false)
-    } else {
-      // Sign in the user automatically after sign up
-      await supabase.auth.signInWithPassword({
+    try {
+      const { data, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
+        options: {
+          data: {
+            full_name: fullName,
+            role,
+          },
+        },
       })
-      router.replace('/')
+
+      if (signUpError) {
+        setError(signUpError.message)
+      } else if (data.session) {
+        router.replace('/')
+      } else {
+        setMessage('Account created. Check your email to confirm your address before signing in.')
+      }
+    } catch (registrationError) {
+      setError(
+        registrationError instanceof Error
+          ? registrationError.message
+          : 'Unable to create your account.',
+      )
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -53,11 +59,14 @@ export default function RegisterPage() {
           Create account
         </h2>
 
+        {error && <p role="alert" className="mb-4 text-sm text-danger">{error}</p>}
+        {message && <p role="status" className="mb-4 text-sm text-success">{message}</p>}
+
         <form onSubmit={handleRegister} className="space-y-4">
           <Input
             placeholder="Full name"
             value={fullName}
-            onChange={e => setFullName(e.target.value)}
+            onChange={(event: ChangeEvent<HTMLInputElement>) => setFullName(event.target.value)}
             required
           />
 
@@ -65,7 +74,7 @@ export default function RegisterPage() {
             type="email"
             placeholder="Enter your email"
             value={email}
-            onChange={e => setEmail(e.target.value)}
+            onChange={(event: ChangeEvent<HTMLInputElement>) => setEmail(event.target.value)}
             required
           />
 
@@ -73,13 +82,18 @@ export default function RegisterPage() {
             type="password"
             placeholder="Enter your password"
             value={password}
-            onChange={e => setPassword(e.target.value)}
+            onChange={(event: ChangeEvent<HTMLInputElement>) => setPassword(event.target.value)}
             required
           />
 
           <select
             value={role}
-            onChange={e => setRole(e.target.value as 'faculty' | 'student')}
+            onChange={(event: ChangeEvent<HTMLSelectElement>) => {
+              const nextRole = event.target.value
+              if (nextRole === 'faculty' || nextRole === 'student') {
+                setRole(nextRole)
+              }
+            }}
             className="w-full px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 appearance-none focus:outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="student">Student</option>

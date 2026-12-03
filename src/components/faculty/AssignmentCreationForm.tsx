@@ -1,4 +1,7 @@
+'use client'
+
 import { useState } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
@@ -16,21 +19,31 @@ interface AssignmentFormValues {
   selectedStudents: string[]
 }
 
+const initialDate = new Date()
+const initialIssueDate = initialDate.toISOString().split('T')[0]
+const initialDeadline = new Date(initialDate.getTime() + 7 * 24 * 60 * 60 * 1000)
+  .toISOString()
+  .split('T')[0]
+
+function isSubmissionFormat(value: string): value is AssignmentFormValues['submissionFormat'] {
+  return value === 'pdf' || value === 'docx' || value === 'pptx'
+}
+
 export const AssignmentCreationForm = () => {
   const [form, setForm] = useState<AssignmentFormValues>({
     title: '',
     instructions: '',
     maxMarks: '',
-    issueDate: new Date().toISOString().split('T')[0],
-    deadline: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    issueDate: initialIssueDate,
+    deadline: initialDeadline,
     submissionFormat: 'pdf',
     allowLateSubmissions: false,
     targetStudents: 'all',
     selectedStudents: [],
   })
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     // In a real implementation, this would save the assignment to Supabase
     alert('Assignment created successfully!')
   }
@@ -43,14 +56,14 @@ export const AssignmentCreationForm = () => {
         <Input
           placeholder="Assignment title"
           value={form.title}
-          onChange={e => setForm({ ...form, title: e.target.value })}
+          onChange={(event: ChangeEvent<HTMLInputElement>) => setForm({ ...form, title: event.target.value })}
           required
         />
 
         <Input
           placeholder="Assignment instructions"
           value={form.instructions}
-          onChange={e => setForm({ ...form, instructions: e.target.value })}
+          onChange={(event: ChangeEvent<HTMLTextAreaElement>) => setForm({ ...form, instructions: event.target.value })}
           multiline
           rows={4}
           required
@@ -61,27 +74,32 @@ export const AssignmentCreationForm = () => {
             placeholder="Max marks"
             type="number"
             value={form.maxMarks}
-            onChange={e => setForm({ ...form, maxMarks: e.target.value })}
+            onChange={(event: ChangeEvent<HTMLInputElement>) => setForm({ ...form, maxMarks: event.target.value })}
           />
 
           <Input
             placeholder="Issue date"
             type="date"
             value={form.issueDate}
-            onChange={e => setForm({ ...form, issueDate: e.target.value })}
+            onChange={(event: ChangeEvent<HTMLInputElement>) => setForm({ ...form, issueDate: event.target.value })}
           />
 
           <Input
             placeholder="Deadline"
             type="date"
             value={form.deadline}
-            onChange={e => setForm({ ...form, deadline: e.target.value })}
+            onChange={(event: ChangeEvent<HTMLInputElement>) => setForm({ ...form, deadline: event.target.value })}
           />
         </div>
 
         <Select
           value={form.submissionFormat}
-          onChange={e => setForm({ ...form, submissionFormat: e.target.value as 'pdf' | 'docx' | 'pptx' })}
+          onChange={(event: ChangeEvent<HTMLSelectElement>) => {
+            const submissionFormat = event.target.value
+            if (isSubmissionFormat(submissionFormat)) {
+              setForm({ ...form, submissionFormat })
+            }
+          }}
           className="w-full"
         >
           <option value="pdf">PDF</option>
@@ -93,7 +111,7 @@ export const AssignmentCreationForm = () => {
           <input
             type="checkbox"
             checked={form.allowLateSubmissions}
-            onChange={e => setForm({ ...form, allowLateSubmissions: e.target.checked })}
+            onChange={(event: ChangeEvent<HTMLInputElement>) => setForm({ ...form, allowLateSubmissions: event.target.checked })}
           />
           <span>Allow late submissions</span>
         </label>
@@ -104,7 +122,7 @@ export const AssignmentCreationForm = () => {
             name="targetStudents"
             value="all"
             checked={form.targetStudents === 'all'}
-            onChange={e => setForm({ ...form, targetStudents: 'all' })}
+            onChange={() => setForm({ ...form, targetStudents: 'all' })}
           />
           <span>Entire class</span>
         </label>
@@ -115,7 +133,7 @@ export const AssignmentCreationForm = () => {
             name="targetStudents"
             value="individual"
             checked={form.targetStudents === 'individual'}
-            onChange={e => setForm({ ...form, targetStudents: 'individual' })}
+            onChange={() => setForm({ ...form, targetStudents: 'individual' })}
           />
           <span>Individual students</span>
         </label>
@@ -126,7 +144,7 @@ export const AssignmentCreationForm = () => {
             name="targetStudents"
             value="groups"
             checked={form.targetStudents === 'groups'}
-            onChange={e => setForm({ ...form, targetStudents: 'groups' })}
+            onChange={() => setForm({ ...form, targetStudents: 'groups' })}
           />
           <span>Groups</span>
         </label>

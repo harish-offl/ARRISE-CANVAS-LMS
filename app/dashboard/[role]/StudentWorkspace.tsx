@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import {
   ArrowLeft,
   BarChart3,
@@ -14,7 +15,6 @@ import {
   Cloud,
   Database,
   FileText,
-  Folder,
   Globe,
   GraduationCap,
   HelpCircle,
@@ -28,6 +28,8 @@ import {
   Star,
   X,
 } from 'lucide-react'
+import AppearanceSettings from '../../appearance-settings'
+import CalendarPage from './CalendarPage'
 
 const navigation = [
   { label: 'Dashboard', icon: LayoutGrid },
@@ -106,15 +108,17 @@ function CourseCards({ onOpen }: { onOpen: (course: Course) => void }) {
           key={code}
           type="button"
           onClick={() => onOpen(course)}
-          className="group overflow-hidden rounded-2xl border border-border/15 bg-card text-left transition hover:-translate-y-0.5 hover:border-primary/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#66BA04]"
+          className="group overflow-hidden rounded-2xl border border-border/15 bg-card text-left transition hover:-translate-y-0.5 hover:border-primary/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-highlight)]"
         >
           <div className="relative h-36 overflow-hidden bg-surface-muted">
-            <img
+            <Image
               src={artwork[tone]}
               alt={`${title} course cover`}
-              className="absolute inset-0 h-full w-full object-cover"
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+              className="object-cover"
             />
-            <div className="absolute bottom-3 left-4 rounded-full bg-[#110B38]/80 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-white">
+            <div className="absolute bottom-3 left-4 rounded-full bg-[var(--brand-primary)]/90 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-primary-foreground">
               {code}
             </div>
           </div>
@@ -164,16 +168,16 @@ function CourseTable({ onOpen }: { onOpen: (course: Course) => void }) {
                     aria-label={`${isFavorite ? 'Remove' : 'Add'} ${course.title} ${isFavorite ? 'from' : 'to'} favorites`}
                     aria-pressed={isFavorite}
                     onClick={() => toggleFavorite(course.code)}
-                    className="rounded p-1 text-secondary-text transition hover:text-brand-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#66BA04]"
+                    className="rounded p-1 text-secondary-text transition hover:text-brand-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-highlight)]"
                   >
-                    <Star className={`h-4 w-4 ${isFavorite ? 'fill-[#66BA04] text-brand-green' : ''}`} />
+                    <Star                                                             className={`h-4 w-4 ${isFavorite ? 'fill-[var(--brand-highlight)] text-brand-green' : ''}`} />
                   </button>
                 </td>
                 <td className="px-4 py-3">
                   <button
                     type="button"
                     onClick={() => onOpen(course)}
-                    className="flex items-center gap-2 text-left font-medium text-foreground hover:text-brand-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#66BA04]"
+                    className="flex items-center gap-2 text-left font-medium text-foreground hover:text-brand-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-highlight)]"
                   >
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary" />
                     <span>{course.title} <span className="text-secondary-text">· {course.code}</span></span>
@@ -219,7 +223,7 @@ function PeopleDirectory() {
           />
         </label>
       </div>
-      <ul className="divide-y divide-[#D1E047]/10 rounded-xl border border-border/15">
+      <ul className="divide-y divide-[var(--brand-highlight)]/10 rounded-xl border border-border/15">
         {filteredPeople.map((person, index) => (
           <li key={person.name} className="flex items-center gap-3 px-4 py-3">
             <span className="grid h-9 w-9 place-items-center rounded-full bg-surface-muted text-xs font-semibold text-brand-green">
@@ -301,16 +305,22 @@ function CourseTabContent({ course, tab }: { course: Course; tab: CourseTab }) {
     ]
 
     return (
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {folders.map(([name, count]) => (
-          <article key={name} className="flex items-center gap-3 rounded-xl border border-border/15 p-4">
-            <span className="grid h-10 w-10 place-items-center rounded-lg bg-primary/10 text-brand-green">
-              <Folder className="h-5 w-5" />
-            </span>
-            <span>
-              <span className="block text-sm font-medium">{name}</span>
-              <span className="mt-1 block text-xs text-secondary-text">{count}</span>
-            </span>
+          <article key={name} className="overflow-hidden rounded-xl border border-border/15 bg-surface">
+            <div className="relative h-36 bg-surface-secondary">
+              <Image
+                src="/course-covers/notes-folder.jpg"
+                alt=""
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                className="object-contain p-2"
+              />
+            </div>
+            <div className="p-4">
+              <h3 className="text-sm font-semibold text-foreground">{name}</h3>
+              <p className="mt-1 text-xs text-secondary-text">{count}</p>
+            </div>
           </article>
         ))}
       </div>
@@ -432,7 +442,7 @@ export default function StudentWorkspace() {
       >
         <div className={`flex h-[68px] shrink-0 items-center border-b border-border/10 ${collapsed ? 'justify-center px-2' : 'justify-between px-4'}`}>
           <Link href="/" aria-label="ARRiSE Canvas home" className="flex min-w-0 items-center gap-3">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary text-foreground">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
               <GraduationCap className="h-5 w-5" />
             </span>
             {!collapsed && <span className="truncate text-sm font-bold text-foreground">ARRiSE Canvas</span>}
@@ -486,8 +496,10 @@ export default function StudentWorkspace() {
             {!collapsed && <span>Patch Notes</span>}
           </button>
 
+          <AppearanceSettings variant="sidebar" collapsed={collapsed} />
+
           <div className={`flex items-center gap-3 border-t border-border/10 py-3 ${collapsed ? 'justify-center' : 'px-1'}`}>
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-foreground">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
               DS
             </span>
             {!collapsed && (
@@ -575,6 +587,8 @@ export default function StudentWorkspace() {
               <h2 className="mb-5 text-lg font-semibold">All Courses</h2>
               <CourseTable onOpen={openCourse} />
             </section>
+          ) : activeSection === 'Calendar' ? (
+            <CalendarPage />
           ) : (
             <div className="flex min-h-[320px] flex-col items-center justify-center rounded-2xl border border-border/15 bg-surface-muted/15 px-6 text-center">
               <span className="grid h-12 w-12 place-items-center rounded-2xl bg-surface-muted text-brand-green">
@@ -587,7 +601,7 @@ export default function StudentWorkspace() {
               <button
                 type="button"
                 onClick={() => selectSection('Dashboard')}
-                className="mt-5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-foreground transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                className="mt-5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               >
                 Back to dashboard
               </button>
